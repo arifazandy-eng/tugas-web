@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resto Nusantara</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<a href="file:///C:/Users/Personal/Downloads/Tugas Web/index.html">
+    Buka Website Saya
+</a>
+    <!-- HALAMAN AWAL -->
+    <section id="home">
+        <h1>🍽️ Resto Nusantara</h1>
+        <p>Makanan Enak, Harga Bersahabat</p>
+        <button onclick="masukMenu()">Masuk</button>
+    </section>
+
+    <!-- HALAMAN MENU -->
+    <section id="menu" style="display:none;">
+
+        <header>
+            <h1>🍽️ Resto Nusantara</h1>
+            <p>Makanan Enak, Harga Bersahabat</p>
+        </header>
+
+        <!-- MAKANAN -->
+        <h2>Menu Makanan</h2>
+        <div class="menu">
+
+            <div class="card">
+                <img src="nasi-goreng.jpg">
+                <h3>Nasi Goreng</h3>
+                <p>Rp 13.000</p>
+                <button onclick="pesan('Nasi Goreng',13000)">Pesan</button>
+            </div>
+
+            <div class="card">
+                <img src="mie-ayam.jpg">
+                <h3>Mie Ayam</h3>
+                <p>Rp 12.000</p>
+                <button onclick="pesan('Mie Ayam',12000)">Pesan</button>
+            </div>
+
+            <div class="card">
+                <img src="sate.jpg">
+                <h3>Sate Ayam</h3>
+                <p>Rp 15.000</p>
+                <button onclick="pesan('Sate Ayam',15000)">Pesan</button>
+            </div>
+
+            <div class="card">
+                <img src="rendang.jpg">
+                <h3>Rendang</h3>
+                <p>Rp 20.000</p>
+                <button onclick="pesan('Rendang',20000)">Pesan</button>
+            </div>
+
+        </div>
+
+        <!-- MINUMAN -->
+        <h2>Minuman</h2>
+        <div class="menu">
+
+            <div class="card">
+                <img src="tea.jpg">
+                <h3>Es Teh</h3>
+                <p>Rp 5.000</p>
+                <button onclick="pesan('Es Teh',5000)">Pesan</button>
+            </div>
+
+            <div class="card">
+                <img src="avocado-juice.jpg">
+                <h3>Jus Alpukat</h3>
+                <p>Rp 8.000</p>
+                <button onclick="pesan('Jus Alpukat',8000)">Pesan</button>
+            </div>
+
+            <div class="card">
+                <img src="coffee.jpg">
+                <h3>Kopi Hitam</h3>
+                <p>Rp 7.000</p>
+                <button onclick="pesan('Kopi Hitam',7000)">Pesan</button>
+            </div>
+
+            <div class="card">
+                <img src="orange-juice.jpg">
+                <h3>Jus Jeruk</h3>
+                <p>Rp 8.000</p>
+                <button onclick="pesan('Jus Jeruk',8000)">Pesan</button>
+            </div>
+
+        </div>
+
+        <!-- KERANJANG -->
+        <section id="keranjang">
+            <h2>🛒 Keranjang</h2>
+            <ul id="list"></ul>
+            <p>Total: Rp <span id="total">0</span></p>
+
+            <select id="metode">
+                <option value="Cash">Cash</option>
+                <option value="OVO">OVO</option>
+                <option value="DANA">DANA</option>
+            </select>
+
+            <br><br>
+            <button onclick="bayar()">Bayar</button>
+        </section>
+
+        <!-- STRUK -->
+        <section id="struk">
+            <h2>🧾 Struk Pembayaran</h2>
+            <div id="hasil"></div>
+            <div id="thanksMessage" class="thanks" style="display: none;">
+                Terima kasih telah berkunjung!<br>
+                Silahkan datang kembali
+            </div>
+
+        </section>
+
+    </section>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        function masukMenu() {
+            document.getElementById("home").style.display = "none";
+            document.getElementById("menu").style.display = "block";
+        }
+
+        let keranjang = [];
+
+        /* TAMBAH PESANAN */
+        function pesan(nama, harga) {
+            let item = keranjang.find(i => i.nama === nama);
+
+            if (item) {
+                item.qty++;
+            } else {
+                keranjang.push({ nama, harga, qty: 1 });
+            }
+
+            tampilkanKeranjang();
+        }
+
+        /* TAMPILKAN KERANJANG */
+        function tampilkanKeranjang() {
+            let list = document.getElementById("list");
+            list.innerHTML = "";
+            let total = 0;
+
+            keranjang.forEach((item, index) => {
+                total += item.harga * item.qty;
+
+                let li = document.createElement("li");
+                li.innerHTML = `
+            ${item.nama} - Rp ${item.harga} x ${item.qty}
+            <br>
+            <button onclick="tambah(${index})">+</button>
+            <button onclick="kurang(${index})">-</button>
+            <button onclick="hapus(${index})">❌</button>
+        `;
+                list.appendChild(li);
+            });
+
+            document.getElementById("total").innerText = total;
+        }
+
+        /* TAMBAH QTY */
+        function tambah(index) {
+            keranjang[index].qty++;
+            tampilkanKeranjang();
+        }
+
+        /* KURANG QTY */
+        function kurang(index) {
+            if (keranjang[index].qty > 1) {
+                keranjang[index].qty--;
+            } else {
+                keranjang.splice(index, 1);
+            }
+            tampilkanKeranjang();
+        }
+
+        /* HAPUS ITEM */
+        function hapus(index) {
+            keranjang.splice(index, 1);
+            tampilkanKeranjang();
+        }
+
+        /* BAYAR */
+        function bayar() {
+            // proses pembayaran kamu di sini
+            if (keranjang.length === 0) {
+                alert("Keranjang kosong!");
+                return;
+            }
+
+            let metode = document.getElementById("metode").value;
+            let total = 0;
+            let hasil = "<h3>Pesanan:</h3>";
+
+            keranjang.forEach(item => {
+                let subtotal = item.harga * item.qty;
+                total += subtotal;
+                hasil += `<p>${item.nama} (${item.qty}) - Rp ${subtotal}</p>`;
+            });
+
+            hasil += `<hr><p>Total: Rp ${total}</p>`;
+            hasil += `<p>Metode: ${metode}</p>`;
+            hasil += `<p><b>Pembayaran Berhasil ✅</b></p>`;
+
+            document.getElementById("hasil").innerHTML = hasil;
+            document.getElementById("thanksMessage").style.display = "block";
+
+            keranjang = [];
+            tampilkanKeranjang();
+        }
+    </script>
+
+</body>
+
+</html>
